@@ -7,6 +7,9 @@ paths:
   data_dictionary_path: "dataset/data_dictionary.csv"
   models_dir: "models"
   baseline_pipeline_path: "models/baseline_pipeline.joblib"
+  best_pipeline_path: "models/best_pipeline.joblib"
+  model_metadata_path: "models/model_metadata.json"
+  mlflow_tracking_uri: "mlruns"
 
 data:
   target: "Converted"
@@ -27,6 +30,17 @@ data:
     - "Informational_Duration"
     - "ProductRelated_Duration"
     - "PageValues"
+  engineered_numeric_columns:
+    - "TotalPages"
+    - "TotalDuration"
+    - "AvgTimePerPage"
+    - "ProductEngagementRatio"
+    - "ProductTimeShare"
+    - "BounceExitDiff"
+    - "IsReturningVisitor"
+  engineered_log1p_columns:
+    - "TotalDuration"
+    - "AvgTimePerPage"
   categorical_columns:
     - "OperatingSystems"
     - "Browser"
@@ -44,5 +58,11 @@ data:
     - "Weekend"
 
 modeling:
-  decision_threshold: 0.5
+  decision_threshold: 0.35
   cv_folds: 5
+  mlflow_experiment_name: "purchase-intent-xai"
+  mlflow_registered_model_name: "purchase-intent-classifier"
+
+business:
+  conversion_value: 100.0
+  intervention_cost: 8.0

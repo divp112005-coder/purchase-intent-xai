@@ -37,6 +37,8 @@ htmlcov/
 
 # MLflow & local artifacts
 mlruns/
+catboost_info/
+**/catboost_info/
 models/*.joblib
 models/*.pkl
 !models/.gitkeep

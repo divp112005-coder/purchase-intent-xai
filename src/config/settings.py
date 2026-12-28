@@ -23,12 +23,15 @@ class ProjectConfig:
 
 @dataclass(frozen=True)
 class PathsConfig:
-    """Resolved filesystem paths for data and model artifacts."""
+    """Resolved filesystem paths for data, models, and tracking."""
 
     dataset_path: Path
     data_dictionary_path: Path
     models_dir: Path
     baseline_pipeline_path: Path
+    best_pipeline_path: Path
+    model_metadata_path: Path
+    mlflow_tracking_uri: Path
 
 
 @dataclass(frozen=True)
@@ -39,19 +42,27 @@ class DataConfig:
     test_size: float
     numeric_columns: tuple[str, ...]
     log1p_numeric_columns: tuple[str, ...]
+    engineered_numeric_columns: tuple[str, ...]
+    engineered_log1p_columns: tuple[str, ...]
     categorical_columns: tuple[str, ...]
     int_categorical_columns: tuple[str, ...]
     boolean_columns: tuple[str, ...]
 
     @property
     def other_numeric_columns(self) -> tuple[str, ...]:
-        """Numeric columns that do not undergo log1p transformation."""
+        """Raw numeric columns that do not undergo log1p transformation."""
         log1p_set = set(self.log1p_numeric_columns)
         return tuple(col for col in self.numeric_columns if col not in log1p_set)
 
     @property
+    def other_engineered_numeric_columns(self) -> tuple[str, ...]:
+        """Engineered numeric columns that do not undergo log1p transformation."""
+        log1p_set = set(self.engineered_log1p_columns)
+        return tuple(col for col in self.engineered_numeric_columns if col not in log1p_set)
+
+    @property
     def feature_columns(self) -> tuple[str, ...]:
-        """All input feature columns in canonical order."""
+        """All raw input feature columns in canonical order."""
         return self.numeric_columns + self.categorical_columns
 
     @property
@@ -62,10 +73,20 @@ class DataConfig:
 
 @dataclass(frozen=True)
 class ModelingConfig:
-    """Modeling and cross-validation defaults."""
+    """Modeling, cross-validation, and MLflow defaults."""
 
     decision_threshold: float
     cv_folds: int
+    mlflow_experiment_name: str
+    mlflow_registered_model_name: str
+
+
+@dataclass(frozen=True)
+class BusinessConfig:
+    """Business value assumptions for threshold optimization."""
+
+    conversion_value: float
+    intervention_cost: float
 
 
 @dataclass(frozen=True)
@@ -76,6 +97,7 @@ class Settings:
     paths: PathsConfig
     data: DataConfig
     modeling: ModelingConfig
+    business: BusinessConfig
 
 
 def _resolve_path(raw_path: str, base_dir: Path = PROJECT_ROOT) -> Path:
@@ -119,6 +141,7 @@ def load_settings(config_path: Path | str | None = None) -> Settings:
     paths_raw = _require_mapping(raw, "paths")
     data_raw = _require_mapping(raw, "data")
     modeling_raw = _require_mapping(raw, "modeling")
+    business_raw = _require_mapping(raw, "business")
 
     return Settings(
         project=ProjectConfig(
@@ -130,12 +153,19 @@ def load_settings(config_path: Path | str | None = None) -> Settings:
             data_dictionary_path=_resolve_path(str(paths_raw["data_dictionary_path"])),
             models_dir=_resolve_path(str(paths_raw["models_dir"])),
             baseline_pipeline_path=_resolve_path(str(paths_raw["baseline_pipeline_path"])),
+            best_pipeline_path=_resolve_path(str(paths_raw["best_pipeline_path"])),
+            model_metadata_path=_resolve_path(str(paths_raw["model_metadata_path"])),
+            mlflow_tracking_uri=_resolve_path(str(paths_raw["mlflow_tracking_uri"])),
         ),
         data=DataConfig(
             target=str(data_raw["target"]),
             test_size=float(data_raw["test_size"]),
             numeric_columns=tuple(str(c) for c in data_raw["numeric_columns"]),
             log1p_numeric_columns=tuple(str(c) for c in data_raw["log1p_numeric_columns"]),
+            engineered_numeric_columns=tuple(
+                str(c) for c in data_raw["engineered_numeric_columns"]
+            ),
+            engineered_log1p_columns=tuple(str(c) for c in data_raw["engineered_log1p_columns"]),
             categorical_columns=tuple(str(c) for c in data_raw["categorical_columns"]),
             int_categorical_columns=tuple(str(c) for c in data_raw["int_categorical_columns"]),
             boolean_columns=tuple(str(c) for c in data_raw["boolean_columns"]),
@@ -143,6 +173,12 @@ def load_settings(config_path: Path | str | None = None) -> Settings:
         modeling=ModelingConfig(
             decision_threshold=float(modeling_raw["decision_threshold"]),
             cv_folds=int(modeling_raw["cv_folds"]),
+            mlflow_experiment_name=str(modeling_raw["mlflow_experiment_name"]),
+            mlflow_registered_model_name=str(modeling_raw["mlflow_registered_model_name"]),
+        ),
+        business=BusinessConfig(
+            conversion_value=float(business_raw["conversion_value"]),
+            intervention_cost=float(business_raw["intervention_cost"]),
         ),
     )
 
