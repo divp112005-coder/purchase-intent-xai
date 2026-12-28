@@ -1,0 +1,48 @@
+project:
+  name: "purchase-intent-xai"
+  random_seed: 42
+
+paths:
+  dataset_path: "dataset/ecommerce_sessions.csv"
+  data_dictionary_path: "dataset/data_dictionary.csv"
+  models_dir: "models"
+  baseline_pipeline_path: "models/baseline_pipeline.joblib"
+
+data:
+  target: "Converted"
+  test_size: 0.2
+  numeric_columns:
+    - "Administrative"
+    - "Administrative_Duration"
+    - "Informational"
+    - "Informational_Duration"
+    - "ProductRelated"
+    - "ProductRelated_Duration"
+    - "BounceRates"
+    - "ExitRates"
+    - "PageValues"
+    - "SpecialDay"
+  log1p_numeric_columns:
+    - "Administrative_Duration"
+    - "Informational_Duration"
+    - "ProductRelated_Duration"
+    - "PageValues"
+  categorical_columns:
+    - "OperatingSystems"
+    - "Browser"
+    - "Region"
+    - "TrafficType"
+    - "Month"
+    - "VisitorType"
+    - "Weekend"
+  int_categorical_columns:
+    - "OperatingSystems"
+    - "Browser"
+    - "Region"
+    - "TrafficType"
+  boolean_columns:
+    - "Weekend"
+
+modeling:
+  decision_threshold: 0.5
+  cv_folds: 5
