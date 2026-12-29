@@ -31,5 +31,11 @@ jobs:
       - name: Check formatting with black
         run: black --check src tests dashboard
 
+      - name: Ensure model artifact exists for tests
+        run: |
+          if [ ! -f models/best_pipeline.joblib ]; then
+            python -m src.models.trainer
+          fi
+
       - name: Run pytest suite
         run: pytest
