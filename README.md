@@ -2,6 +2,8 @@
 
 An end-to-end, production-style machine learning system that predicts whether an online shopping session will end in a purchase, explains every prediction with **SHAP** and **LIME**, optimizes the decision threshold for business value, and serves predictions through a **FastAPI** service and a **6-section Streamlit dashboard**.
 
+**🎥 Demo Video:** [Watch the Walkthrough](https://drive.google.com/file/d/1WwCm9j_Bx6JzQ4BoGZLs_8n73M1dSBNF/view?usp=drive_link)
+
 ---
 
 ## Business Problem & Value
